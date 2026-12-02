@@ -48,16 +48,7 @@ let matchHistory = [
     { id: 1, opponent: 'Sabores da Grama', date: '2026-09-22', time: '16:30', location: 'Ecosoccer', goalsFor: 8, goalsAgainst: 10, result: 'loss' },
     { id: 2, opponent: 'Comando Egito', date: '2026-10-17', time: '17:30', location: 'América Sports', goalsFor: 9, goalsAgainst: 4, result: 'win' },
     { id: 3, opponent: 'Fúria FC', date: '2026-11-02', time: '16:00', location: 'Ecosoccer', goalsFor: 24, goalsAgainst: 4, result: 'win' },
-    {
-        id: 4,
-        opponent: 'Efigênia FC',
-        date: '2026-11-28',
-        time: 'Indefinido',
-        location: 'ASBAC',
-        goalsFor: 5,
-        goalsAgainst: 4,
-        result: 'win'
-    }
+    { id: 4, opponent: 'Efigênia FC', date: '2026-11-28', time: 'Indefinido', location: 'ASBAC', goalsFor: 5, goalsAgainst: 4, result: 'win' }
 ];
 
 const content = document.getElementById('app-content');
@@ -124,7 +115,9 @@ function renderHome() {
     var topScorer = players[0];
 
     for (var i = 1; i < players.length; i++) {
-        if (players[i].goals > topScorer.goals) topScorer = players[i];
+        if (players[i].goals > topScorer.goals) {
+            topScorer = players[i];
+        }
     }
 
     if (!topScorer) {
@@ -144,19 +137,20 @@ function renderHome() {
     var draws = teamStats.draws || 0;
     var losses = teamStats.losses || 0;
 
+    var opponent = matchData.opponent || 'Indefinido';
+    var date = matchData.date || 'Indefinido';
+    var time = matchData.time || 'Indefinido';
+    var location = matchData.location || 'Indefinido';
     var dateStr = 'Indefinido';
-    if (matchData.date && matchData.date !== 'Indefinido') {
-        var matchDate = new Date(matchData.date + 'T12:00:00');
+
+    if (date !== 'Indefinido') {
+        var matchDate = new Date(date + 'T12:00:00');
         dateStr = matchDate.toLocaleDateString('pt-BR', {
             weekday: 'long',
             day: 'numeric',
             month: 'long'
         });
     }
-
-    var matchTime = matchData.time || 'Indefinido';
-    var matchOpponent = matchData.opponent || 'Indefinido';
-    var matchLocation = matchData.location || 'Indefinido';
 
     var editMatchBtn = isAdmin
         ? '<button class="match-edit" onclick="openEditModal()"><i class="fas fa-edit"></i> Editar</button>'
@@ -166,11 +160,13 @@ function renderHome() {
         '<div class="card-title">Próxima Partida</div>' +
         '<div class="match-info">' +
         '<div class="match-teams">' +
-        '<div class="match-vs">Vingadores CEP vs ' + matchOpponent + '</div>' +
+        '<div class="match-vs">Vingadores CEP vs ' + opponent + '</div>' +
         '<div class="match-date">' +
-        '<i class="fas fa-calendar"></i> ' + dateStr + ' às ' + matchTime +
-        '<br><i class="fas fa-map-marker-alt"></i> ' + matchLocation +
-        '</div></div>' + editMatchBtn + '</div></div>';
+        '<i class="fas fa-calendar"></i> ' + dateStr + ' às ' + time +
+        '<br><i class="fas fa-map-marker-alt"></i> ' + location +
+        '</div></div>' +
+        editMatchBtn +
+        '</div></div>';
 
     html += '<div class="card">' +
         '<div class="card-title">Estatísticas do Time</div>' +
@@ -260,18 +256,21 @@ function organizeFormation() {
         p.fieldY = 88;
     });
 
+    // 2 zagueiros
     var zPositions = [30, 70];
     zagueiros.forEach(function (p, i) {
         p.fieldX = zPositions[i] || 50;
         p.fieldY = 70;
     });
 
+    // 3 meias
     var mPositions = [20, 50, 80];
     meias.forEach(function (p, i) {
         p.fieldX = mPositions[i] || 50;
         p.fieldY = 45;
     });
 
+    // 1 atacante
     atacantes.forEach(function (p) {
         p.fieldX = 50;
         p.fieldY = 18;
@@ -304,9 +303,11 @@ function renderLineup() {
         return p.position.toLowerCase().includes('goleiro');
     }).forEach(function (p) {
         var click = isAdmin ? 'onclick="openEditPlayerModal(' + p.id + ')"' : '';
+
         html += '<div class="field-player" style="left:' + p.fieldX + '%;top:' + p.fieldY + '%;" ' + click + '>' +
             '<div class="player-circle gk">' + renderPhoto(p.photo) + renderCaptainBadge(p.isCaptain, 'field') + '</div>' +
-            '<div class="player-name-field">' + p.name + '</div><div class="player-position-field">GOL</div></div>';
+            '<div class="player-name-field">' + p.name + '</div>' +
+            '<div class="player-position-field">GOL</div></div>';
     });
 
     starters.filter(function (p) {
@@ -314,9 +315,11 @@ function renderLineup() {
             p.position.toLowerCase().includes('defesa');
     }).forEach(function (p) {
         var click = isAdmin ? 'onclick="openEditPlayerModal(' + p.id + ')"' : '';
+
         html += '<div class="field-player" style="left:' + p.fieldX + '%;top:' + p.fieldY + '%;" ' + click + '>' +
             '<div class="player-circle">' + renderPhoto(p.photo) + renderCaptainBadge(p.isCaptain, 'field') + '</div>' +
-            '<div class="player-name-field">' + p.name + '</div><div class="player-position-field">ZAG</div></div>';
+            '<div class="player-name-field">' + p.name + '</div>' +
+            '<div class="player-position-field">ZAG</div></div>';
     });
 
     starters.filter(function (p) {
@@ -324,9 +327,11 @@ function renderLineup() {
             p.position.toLowerCase().includes('medio');
     }).forEach(function (p) {
         var click = isAdmin ? 'onclick="openEditPlayerModal(' + p.id + ')"' : '';
+
         html += '<div class="field-player" style="left:' + p.fieldX + '%;top:' + p.fieldY + '%;" ' + click + '>' +
             '<div class="player-circle">' + renderPhoto(p.photo) + renderCaptainBadge(p.isCaptain, 'field') + '</div>' +
-            '<div class="player-name-field">' + p.name + '</div><div class="player-position-field">MEI</div></div>';
+            '<div class="player-name-field">' + p.name + '</div>' +
+            '<div class="player-position-field">MEI</div></div>';
     });
 
     starters.filter(function (p) {
@@ -335,9 +340,11 @@ function renderLineup() {
             p.position.toLowerCase().includes('atac');
     }).forEach(function (p) {
         var click = isAdmin ? 'onclick="openEditPlayerModal(' + p.id + ')"' : '';
+
         html += '<div class="field-player" style="left:' + p.fieldX + '%;top:' + p.fieldY + '%;" ' + click + '>' +
             '<div class="player-circle">' + renderPhoto(p.photo) + renderCaptainBadge(p.isCaptain, 'field') + '</div>' +
-            '<div class="player-name-field">' + p.name + '</div><div class="player-position-field">ATA</div></div>';
+            '<div class="player-name-field">' + p.name + '</div>' +
+            '<div class="player-position-field">ATA</div></div>';
     });
 
     html += '</div><div class="formation-legend">' +
@@ -366,7 +373,10 @@ function renderSquad() {
                 : '<span style="color:#9ca3af;font-size:0.7rem;">RESERVA</span>';
 
             var captainBadge = renderCaptainBadge(p.isCaptain, 'badge');
-            var photoClass = p.isCaptain ? 'player-photo captain-photo' : 'player-photo';
+            var photoClass = p.isCaptain
+                ? 'player-photo captain-photo'
+                : 'player-photo';
+
             var actionBtns = '';
 
             if (isAdmin) {
@@ -386,7 +396,9 @@ function renderSquad() {
                 '<div><strong>' + p.goals + '</strong> G</div>' +
                 '<div><strong>' + p.assists + '</strong> A</div>' +
                 '<div><strong>' + p.games + '</strong> J</div>' +
-                '</div>' + actionBtns + '</div>';
+                '</div>' +
+                actionBtns +
+                '</div>';
         });
     }
 
@@ -394,12 +406,16 @@ function renderSquad() {
         ? '<div class="player-actions"><button class="player-edit-btn" onclick="openEditCoachModal()" title="Editar Técnico"><i class="fas fa-edit"></i></button></div>'
         : '';
 
-    html += '<div class="coach-section"><h2 class="section-title">👔 Comissão Técnica</h2>' +
+    html += '<div class="coach-section">' +
+        '<h2 class="section-title">👔 Comissão Técnica</h2>' +
         '<div class="card player-card">' +
         '<div class="player-photo coach-photo">' + renderPhoto(coach.photo, true) + '</div>' +
-        '<div class="player-info"><div class="player-name">' + coach.name + '</div>' +
-        '<div class="player-position">TÉCNICO PRINCIPAL</div></div>' +
-        coachEditBtn + '</div></div>';
+        '<div class="player-info">' +
+        '<div class="player-name">' + coach.name + '</div>' +
+        '<div class="player-position">TÉCNICO PRINCIPAL</div>' +
+        '</div>' +
+        coachEditBtn +
+        '</div></div>';
 
     content.innerHTML = html;
 }
@@ -434,20 +450,14 @@ function renderHistory() {
                 ? 'Vitória'
                 : match.result === 'loss' ? 'Derrota' : 'Empate';
 
-            var participantsHtml = '';
-
-            if (match.participants && match.participants.length) {
-                participantsHtml = '<div class="history-location"><strong>Participantes:</strong> ' +
-                    match.participants.join(', ') + '</div>';
-            }
-
             html += '<div class="history-card">' +
-                '<div class="history-header"><span class="history-date">' + dateStr + '</span>' +
-                '<span class="history-result ' + resultClass + '">' + resultText + '</span></div>' +
+                '<div class="history-header">' +
+                '<span class="history-date">' + dateStr + '</span>' +
+                '<span class="history-result ' + resultClass + '">' + resultText + '</span>' +
+                '</div>' +
                 '<div class="history-matchup">Vingadores CEP vs ' + match.opponent + '</div>' +
                 '<div class="history-score">' + match.goalsFor + ' x ' + match.goalsAgainst + '</div>' +
                 '<div class="history-location"><i class="fas fa-map-marker-alt"></i> ' + match.location + '</div>' +
-                participantsHtml +
                 '</div>';
         });
     }
@@ -469,11 +479,13 @@ function renderStats() {
         '<table><thead><tr><th>#</th><th>Jogador</th><th>J</th><th>G</th><th>A</th></tr></thead><tbody>';
 
     sorted.forEach(function (p, index) {
-        html += '<tr><td>' + (index + 1) + '</td>' +
+        html += '<tr>' +
+            '<td>' + (index + 1) + '</td>' +
             '<td>' + renderPhoto(p.photo) + ' ' + p.name + renderCaptainBadge(p.isCaptain, 'badge') + '</td>' +
             '<td>' + p.games + '</td>' +
             '<td><strong>' + p.goals + '</strong></td>' +
-            '<td>' + p.assists + '</td></tr>';
+            '<td>' + p.assists + '</td>' +
+            '</tr>';
     });
 
     html += '</tbody></table>';
@@ -687,10 +699,12 @@ function openEditPlayerModal(playerId) {
         '<div class="form-group"><label>Assistências</label><input type="number" id="editAssists" value="' + player.assists + '" min="0"></div>' +
         '<div class="form-group"><label>É titular?</label><select id="editStarter">' +
         '<option value="true"' + (player.starter ? ' selected' : '') + '>Sim</option>' +
-        '<option value="false"' + (!player.starter ? ' selected' : '') + '>Não</option></select></div>' +
+        '<option value="false"' + (!player.starter ? ' selected' : '') + '>Não</option>' +
+        '</select></div>' +
         '<div class="form-group"><label>É o capitão?</label><select id="editIsCaptain">' +
         '<option value="true"' + (player.isCaptain ? ' selected' : '') + '>Sim</option>' +
-        '<option value="false"' + (!player.isCaptain ? ' selected' : '') + '>Não</option></select></div>' +
+        '<option value="false"' + (!player.isCaptain ? ' selected' : '') + '>Não</option>' +
+        '</select></div>' +
         '<div class="form-buttons">' +
         '<button class="btn btn-secondary" onclick="closeModal(\'editPlayerModal\')">Cancelar</button>' +
         '<button class="btn btn-primary" onclick="savePlayerStats(' + playerId + ')">Salvar</button>' +
@@ -778,7 +792,7 @@ function addMatch() {
         id: Date.now(),
         opponent: opponent,
         date: date,
-        time: time || 'Indefinido',
+        time: time,
         location: location,
         goalsFor: goalsFor,
         goalsAgainst: goalsAgainst,
