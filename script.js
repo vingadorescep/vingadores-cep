@@ -56,18 +56,7 @@ let matchHistory = [
         location: 'ASBAC',
         goalsFor: 5,
         goalsAgainst: 4,
-        result: 'win',
-        participants: [
-            'Gustavo',
-            'Guilherme Effgen',
-            'Possiedi',
-            'Murilo',
-            'Bernardo (Boyzão)',
-            'Cezar',
-            'Frois',
-            'Labadessa',
-            'Bueno'
-        ]
+        result: 'win'
     }
 ];
 
